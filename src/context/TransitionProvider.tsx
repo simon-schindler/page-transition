@@ -21,7 +21,7 @@ type ModeProps =
     |{
         mode?:'css'
         outside?: ReactNode
-        options: TransitionOptions
+        options?: TransitionOptions
     }
     |{
         mode: 'manual'

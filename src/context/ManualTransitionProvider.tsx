@@ -2,7 +2,7 @@
 
 import { ManualContext } from "./ManualContext";
 
-import { useEffect, useRef, useMemo, useState } from "react"
+import { useEffect, useRef, useMemo } from "react"
 import { usePathname } from "next/navigation";
 
 import type { ReactNode } from "react";
@@ -12,7 +12,7 @@ import { useHandleLinkClick } from "../hooks/manual/useHandleLinkClick";
 import { useScrollRestoration } from "../hooks/useScrollRestoration";
 import { dispatchNextPathname } from "./ActiveLinkContext"
 
-import { CurrentPage } from "../components/CurrentPage";
+import { ClonePage } from "../components/manual/ClonePage";
 
 interface ProviderProps{
     scroll: 'auto'|'top'
@@ -32,12 +32,11 @@ export function ManualTransitionProvider({
     
     const basePath = useRef<string|null>(null)
     
-    const [newSnapshot, setNewSnapshot]=useState(0)
-    const [visible, setVisible]=useState(false)
-    const currentPage = useRef<HTMLDivElement|null>(null)
-
     const rejectFn = useRef<(()=>void)|null>(null)
     
+    const pageWrapper = useRef<HTMLDivElement|null>(null)
+    const currentPage = useRef<HTMLDivElement|null>(null)
+    const resolveLoadFn = useRef<(()=>void) | null>(null)
 
     const mount=useRef({
         mounted: false,
@@ -49,8 +48,9 @@ export function ManualTransitionProvider({
         rejectFn,
         state,
         basePath,
-        setVisible,
-        setNewSnapshot
+        pageWrapper,
+        currentPage,
+        resolveLoadFn
     })
     useHandleLinkClick({
         handleLinkClick,
@@ -58,10 +58,11 @@ export function ManualTransitionProvider({
         rejectFn,
         state,
         basePath,
-        setVisible,
-        setNewSnapshot
+        pageWrapper,
+        currentPage,
+        resolveLoadFn
     })
-    useScrollRestoration({ scroll })
+    useScrollRestoration({ scroll, pageWrapper })
 
     useEffect(()=>{
         if(mount.current.mounted === false && 
@@ -77,17 +78,22 @@ export function ManualTransitionProvider({
         
     },[pathname])
 
-    const value = useMemo(()=>({handleLinkClick, resolveFn, state}),[])
+    const value = useMemo(()=>({handleLinkClick, resolveFn, state, pageWrapper}),[])
     
     return(
         <ManualContext.Provider value={value}>
             {outside}
-            {children}
-            <CurrentPage 
-            newSnapshot={newSnapshot}
-            visiblity={visible}
+            <div 
+            ref={pageWrapper}
+            className="page-wrapper"
+            style={{height: '100dvh', overflow:'auto', scrollbarGutter:'stable'}}
+            >
+                {children}
+            </div>
+            <ClonePage
+            resolveLoadFn={resolveLoadFn}
+            pageWrapper={pageWrapper}
             currentPage={currentPage}
-            children={children}
             />
         </ManualContext.Provider>
     )

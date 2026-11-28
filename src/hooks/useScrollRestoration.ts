@@ -1,18 +1,21 @@
 "use client"
 
 import { useEffect, useRef } from "react";
+import type { RefObject } from "react";
 
 import { debounce } from "../functions/debounce";
 
 interface Props{
     scroll: 'auto'|'top'
+    pageWrapper: RefObject<HTMLDivElement|null>
 }
-export function useScrollRestoration({scroll}:Props){
+export function useScrollRestoration({scroll, pageWrapper}:Props){
     
     const saveScrollY=()=>{
+        console.log(window.history.state)
         window.history.replaceState({
             ...window.history.state,
-            scrollY: window.scrollY
+            scrollY: pageWrapper.current?.scrollTop
         },
         "")
     }
@@ -26,17 +29,19 @@ export function useScrollRestoration({scroll}:Props){
         window.history.scrollRestoration = 'manual'
         
         if(scroll === 'top'){
-            return()=>window.history.scrollRestoration = 'auto'
+            return
         }
         
         const handleScroll=()=>{
             debounce({ref: debounceRef})
         }
-        window.addEventListener('scroll', handleScroll)
+        
+        pageWrapper.current?.addEventListener('scroll', handleScroll)
         
         return()=>{
             window.history.scrollRestoration = 'auto'
-            window.removeEventListener('scroll', handleScroll)
+            pageWrapper.current?.removeEventListener('scroll', handleScroll)
+            
         }
     },[])
 }

@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect } from "react"
-import { flushSync } from "react-dom"
+import { useEffect, useRef } from "react"
+
 
 import type { RefObject } from "react"
 
@@ -10,104 +10,242 @@ import { animationEnd } from "../functions/animationEnd"
 
 import { dispatchNextPathname } from "../context/ActiveLinkContext"
 
-import { useExitFinishContext } from "../context/ExitFinishContext"
 
 import type { AnimationEndData, AnimationEndHandler } from "../types/animationEnd.types"
-import type { Dispatch, SetStateAction } from "react"
+
 interface Props{
     container: RefObject<HTMLDivElement|null>
     basePath: RefObject<string|null>
-    animationEndData: RefObject<AnimationEndData>
-    animationEndHandler: RefObject<AnimationEndHandler>
-    state: RefObject<'idle'|'exiting'|'entering'|'navigating'>
-    setVisible: Dispatch<SetStateAction<boolean>>
-    setNewSnapshot: Dispatch<SetStateAction<number>>
+    animationEndDataPage: RefObject<AnimationEndData>
+    animationEndDataOverlay: RefObject<AnimationEndData>
+    animationEndHandlerPage:RefObject<AnimationEndHandler>
+    animationEndHandlerOverlay:RefObject<AnimationEndHandler>
+    pageWrapper: RefObject<HTMLDivElement|null>
+    currentPage: RefObject<HTMLDivElement|null>
+    nextPage: RefObject<HTMLDivElement|null>
+    state: RefObject<'idle'|'run'>
+    resolveLoadFn: RefObject<(()=>void)|null>
 }
 export function usePopState({
     container,
     basePath,
-    animationEndData,
-    animationEndHandler,
     state,
-    setVisible,
-    setNewSnapshot
+    animationEndHandlerPage,
+    animationEndHandlerOverlay,
+    animationEndDataPage,
+    animationEndDataOverlay,
+    pageWrapper,
+    currentPage,
+    nextPage,
+    resolveLoadFn
 }:Props){
 
-    const { setExitFinish }=useExitFinishContext()
-
-    const afterExit = useAnimationEndObj({
-        animationEndData,
-        fn: ()=>{
+    const promise = useRef<Promise<void>|null>(null)
     
+    const currentPath = useRef('')
+    
+    //overlay
+    const afterExit = useAnimationEndObj({
+        animationEndData: animationEndDataOverlay,
+        fn: ()=>{
             container.current?.classList.remove('exit')
             container.current?.classList.add('enter')
-                
-            flushSync(() => {
-                setExitFinish(true)
-            })
-            setNewSnapshot(prev=>++prev)
-            
-            window.scrollTo(0, window.history.state.scrollY ?? 0)
-                
-            state.current='entering'
             
             animationEnd({
-                animationEndObj:removeEnter,
-                animationEndHandler
+                animationEndObj: removeEnter,
+                animationEndHandler: animationEndHandlerOverlay
             })
         } 
     })
-        
+
     const removeEnter = useAnimationEndObj({
-        animationEndData,
+        animationEndData: animationEndDataOverlay,
         fn: ()=>{
             container.current?.classList.remove('enter')
-            state.current='idle'
-            setVisible(false)
         }
     })
-        
-    const afterEntering = useAnimationEndObj({
-        animationEndData,
-        fn: ()=>{
+
+    //page
+    const removeEnterPage =useAnimationEndObj({
+        animationEndData: animationEndDataPage,
+        fn:()=>{
+            currentPath.current = window.location.pathname
+
+            window.dispatchEvent(new CustomEvent('visible',{detail:false}))
+            
+            if(pageWrapper.current)pageWrapper.current.style.overflow = "auto"
+            
+            container.current?.classList.remove('trigger')
+            
+            currentPage.current?.classList.remove('exit')
+            nextPage.current?.classList.remove('enter')
+            
+            state.current = 'idle'
+            
+            window.dispatchEvent(new CustomEvent('snapshot',{detail:{
+                currentPage:true
+            }}))
+        }
+    })
+
+    const afterEnterPendingPage =useAnimationEndObj({
+        animationEndData: animationEndDataPage,
+        fn:()=>{
+            currentPath.current = window.location.pathname
+
+            window.dispatchEvent(new CustomEvent('visible',{detail:false}))
+            
+            container.current?.classList.remove('trigger')
+            container.current?.classList.remove('exit')
+            container.current?.classList.remove('enter')
+            
+            currentPage.current?.classList.remove('exit')
+            nextPage.current?.classList.remove('enter')
+            
+            void nextPage.current?.offsetWidth
+            
+            window.dispatchEvent(new CustomEvent('snapshot',{detail:{
+                currentPage:true,
+                pendingPageToNext: true
+            }}))
+            
+            currentPage.current!.scrollTop = pageWrapper.current?.scrollTop??0
+            window.dispatchEvent(new CustomEvent('visible',{detail:true}))
+            
             animationEnd({
-                animationEndObj: afterExit,
-                animationEndHandler
-             })  
-    
-            container.current?.classList.remove('enter')
+                animationEndHandler: animationEndHandlerOverlay,
+                animationEndObj: afterExit
+            })  
+            animationEnd({
+                animationEndHandler:animationEndHandlerPage,
+                animationEndObj: removeEnterPage
+            })
+            
             container.current?.classList.add('exit')
-    
-            state.current='exiting'
+            
+            currentPage.current?.classList.add('exit')
+            nextPage.current?.classList.add('enter')
+            
+            state.current = "run"
         }
+        
     })
+    
    
     useEffect(()=>{
         const handlePopstate=()=>{
             const nextPathname = window.location.pathname.slice(basePath.current?.length??0)
             dispatchNextPathname(nextPathname)
-            setVisible(true)
-            
-                   
-            if(state.current === 'idle'|| state.current === 'exiting'){
-                                    
+
+            if(state.current === 'idle'){ 
+
+                currentPath.current = window.location.pathname
+
                 animationEnd({
-                    animationEndObj: afterExit, 
-                    animationEndHandler  
+                    animationEndHandler: animationEndHandlerOverlay,
+                    animationEndObj: afterExit
+                })           
+                animationEnd({
+                    animationEndHandler: animationEndHandlerPage ,
+                    animationEndObj: removeEnterPage
                 })
 
-                setVisible(true)
-                
-                container.current?.classList.remove('enter')
-                container.current?.classList.add('exit')
-                                    
-                state.current='exiting'
-            }
-            else{
+                if(pageWrapper.current)pageWrapper.current.style.overflow = "hidden"
+                if(currentPage.current)currentPage.current.scrollTop = pageWrapper.current?.scrollTop??0
 
-                animationEnd({
-                    animationEndObj: afterEntering,
-                    animationEndHandler 
+                window.dispatchEvent(new CustomEvent('visible',{detail:true}))
+                
+                    
+                promise.current = new Promise<void>((resolve)=>{
+                    resolveLoadFn.current=resolve
+
+                    window.dispatchEvent(new CustomEvent('snapshot',{detail:{
+                        nextPage: true
+                    }}))
+
+                    currentPage.current?.classList.add('exit')
+                    if(currentPage.current) currentPage.current.style.animationPlayState = "paused"
+
+                }).then(()=>{
+
+                    if(pageWrapper.current) pageWrapper.current.scrollTop = window.history.state.scrollY??0
+                    console.log(window.history.state.scrollY)
+                    if(nextPage.current) nextPage.current.scrollTop = window.history.state.scrollY??0
+
+                    if(currentPage.current) currentPage.current.style.animationPlayState = "running"
+                        
+                    container.current?.classList.remove('enter')
+                    container.current?.classList.add('exit')
+
+                    nextPage.current?.classList.add('enter')                  
+                    state.current='run'
+
+                    promise.current = null
+                })
+
+            }else{
+                
+                promise.current = new Promise<void>((resolve)=>{
+                    resolveLoadFn.current = resolve
+
+                    window.dispatchEvent(new CustomEvent('snapshot',{detail:{
+                        pendingPage: true
+                    }}))
+
+                }).then(()=>{
+                    
+                    if(state.current === 'run'){
+                        if(currentPath.current === window.location.pathname){
+                            console.log('block')
+                            
+                            animationEnd({
+                                animationEndObj: removeEnterPage,
+                                animationEndHandler:animationEndHandlerPage
+                            })
+                            
+                            return
+                        }
+                        animationEnd({
+                            animationEndObj: afterEnterPendingPage,
+                            animationEndHandler: animationEndHandlerPage 
+                        })
+                    }else{
+                        if(currentPath.current === window.location.pathname)return
+                        
+            
+                        window.dispatchEvent(new CustomEvent('visible',{detail:false}))
+                        
+                        container.current?.classList.remove('finish')
+                        container.current?.classList.remove('exit')
+                        container.current?.classList.remove('enter')
+
+                        currentPage.current?.classList.remove('exit')
+                        nextPage.current?.classList.remove('enter')
+                            
+                        void nextPage.current?.offsetWidth
+                            
+                        window.dispatchEvent(new CustomEvent('snapshot',{detail:{
+                            currentPage:true,
+                            pendingPageToNext: true
+                        }}))
+                            
+                        currentPage.current!.scrollTop = pageWrapper.current?.scrollTop??0
+                        window.dispatchEvent(new CustomEvent('visible',{detail:true}))
+                        animationEnd({
+                            animationEndHandler: animationEndHandlerOverlay,
+                            animationEndObj: afterExit
+                        }) 
+                        animationEnd({
+                            animationEndHandler:animationEndHandlerPage,
+                            animationEndObj: removeEnter
+                        })
+
+                        container.current?.classList.add('exit')
+                            
+                        currentPage.current?.classList.add('exit')
+                        nextPage.current?.classList.add('enter')
+                        state.current = "run"
+                    }
                 })
             }
         }

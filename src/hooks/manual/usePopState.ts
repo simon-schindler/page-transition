@@ -3,15 +3,16 @@
 import { useEffect, useRef } from "react";
 import { dispatchNextPathname } from "../../context/ActiveLinkContext";
 import { useExitFinishContext } from "../../context/ExitFinishContext"
-import type { RefObject, Dispatch, SetStateAction } from "react";
+import type { RefObject } from "react";
 
 interface Props{
     resolveFn: RefObject<(()=>void)|null>
     rejectFn: RefObject<(()=>void) |null>
     state: RefObject<'idle'|'exiting'|'entering'>
     basePath: RefObject<string|null>
-    setVisible: Dispatch<SetStateAction<boolean>>
-    setNewSnapshot: Dispatch<SetStateAction<number>> 
+    pageWrapper: RefObject<HTMLDivElement|null>
+    currentPage: RefObject<HTMLDivElement|null>
+    resolveLoadFn: RefObject<(()=>void)|null>
 }
 
 export function usePopState({
@@ -19,12 +20,13 @@ export function usePopState({
     rejectFn,
     state,
     basePath,
-    setVisible,
-    setNewSnapshot
+    pageWrapper,
+    currentPage,
+    resolveLoadFn
 }: Props){
     
     const promise =useRef<null| Promise<void>>(null)
-    const { setExitFinish } = useExitFinishContext()
+    const loadPromise = useRef<null| Promise<void>>(null)
     
     useEffect(()=>{
         const handlePopstate=()=>{
@@ -33,27 +35,46 @@ export function usePopState({
 
             const nextPathname = window.location.pathname.slice(basePath.current?.length??0)
             dispatchNextPathname(nextPathname)
-            setExitFinish(false)
-            setVisible(true)
             
-            promise.current = new Promise<void>((resolve, reject)=>{
-                rejectFn.current = reject
-                resolveFn.current = resolve
-                
-                state.current = 'exiting'
-            }).then(()=>{
-                setExitFinish(true)
-                setVisible(false)
-                setNewSnapshot(prev=>++prev)
-                promise.current = null
-                window.scrollTo(0, window.history.state.scrollY ?? 0)
+            if(pageWrapper.current)pageWrapper.current.style.overflow = "hidden"
+            if(currentPage.current)currentPage.current.scrollTop = pageWrapper.current?.scrollTop??0
 
-                state.current = 'entering'
-                resolveFn.current = null
+            window.dispatchEvent(new CustomEvent('visible',{detail:true}))
+            
+            loadPromise.current = new Promise<void>((resolve, reject)=>{
+                resolveLoadFn.current = resolve
+                rejectFn.current = reject
+
+                window.dispatchEvent(new CustomEvent('snapshot',{detail:{
+                    nextPage: true
+                }}))
+                
+            }).then(()=>{
+                promise.current = new Promise<void>((resolve)=>{
+                    
+                    resolveFn.current = resolve
+                    state.current = 'exiting'
+
+                }).then(()=>{
+                    
+                    if(pageWrapper.current)pageWrapper.current.scrollTop=window.history.state.scrollY ?? 0
+                    if(pageWrapper.current)pageWrapper.current.style.overflow = "auto"
+                    window.dispatchEvent(new CustomEvent('visible',{detail: false}))
+                    window.dispatchEvent(new CustomEvent('snapshot',{detail:{
+                        currentPage: true
+                    }}))
+
+                    state.current = 'entering'
+
+                    resolveFn.current = null
+                })
+
+                loadPromise.current = null
+
             }).catch(()=>{
-                promise.current = null
+                loadPromise.current = null
             })
- 
+            
         }
         window.addEventListener('popstate', handlePopstate)
 

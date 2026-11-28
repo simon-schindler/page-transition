@@ -1,10 +1,9 @@
 export interface AnimationEndData{
-    elArray: (HTMLDivElement|null)[]
-    group: 'overlay'| null
+    el: (HTMLDivElement|null)
 }
 
 export interface AnimationEndObj{
-    elArray: (HTMLDivElement|null)[]
+    el: (HTMLDivElement|null)
     fn: (()=>void)|null
 }
 

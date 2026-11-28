@@ -7,26 +7,26 @@ import type { RefObject } from "react"
 import type { AnimationEndData } from "../types/animationEnd.types"
 
 interface Props{
-    elArray: RefObject<HTMLDivElement|null|(HTMLDivElement|null)[]>
-    group: RefObject<'overlay'|null>
+    elArray: RefObject<HTMLDivElement|null|(HTMLDivElement|null)[]> | null
 }
 
 export function useAnimationEndData({
     elArray,
-    group
 }:Props): RefObject<AnimationEndData>{
     
     const animationEndData = useRef<AnimationEndData>({
-        elArray: [],
-        group: group.current
+        el: null,
     })
 
     useEffect(()=>{
-        animationEndData.current={
-            ...animationEndData.current,
-            elArray: Array.isArray(elArray.current) ? 
-            elArray.current:[elArray.current],
+        if(!elArray)return
+        if(Array.isArray(elArray.current)){
+            const length = elArray.current.length
+            animationEndData.current.el = elArray.current[length-1]
+        }else{
+            animationEndData.current.el = elArray.current
         }
+        
     },[])
     
     return animationEndData

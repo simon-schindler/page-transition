@@ -12,26 +12,23 @@ export function animationEnd({
     animationEndHandler
 }: Props){
     const endObj = animationEndObj.current
-    const lastIndex = animationEndObj.current.elArray.length - 1
     
     if(animationEndHandler.current.handler && 
         animationEndHandler.current.handlerEl){
         animationEndHandler.current.handlerEl.removeEventListener('animationend', animationEndHandler.current.handler)
     }
-
-    if(!endObj.elArray[lastIndex])return
     
-
+    if(!endObj.el)return
+    
     const handler = (e: AnimationEvent)=>{
-        
         if(e.target !== e.currentTarget)return
         
-        endObj.elArray[lastIndex]?.removeEventListener('animationend', handler)
+        endObj.el?.removeEventListener('animationend', handler)
         endObj.fn?.()
     }
-
-    animationEndHandler.current.handler = handler
-    animationEndHandler.current.handlerEl = endObj.elArray[lastIndex]
     
-    endObj.elArray[lastIndex]?.addEventListener('animationend', animationEndHandler.current.handler)
+    animationEndHandler.current.handler = handler
+    animationEndHandler.current.handlerEl = endObj.el
+    
+    endObj.el?.addEventListener('animationend', animationEndHandler.current.handler)
 }

@@ -12,7 +12,7 @@ interface Props{
 export function useAnimationEndObj({animationEndData, fn}:Props){
     
     const animationEndObj=useRef<AnimationEndObj>({
-        elArray: [],
+        el: null,
         fn: null
     })
 

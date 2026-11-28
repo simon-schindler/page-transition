@@ -8,15 +8,25 @@ A page transition library for the Next.js App Router.
 
 - CSS & Manual mode
 - Browser Back / Forward Transitions
+- Cross-Page Animations
 - Scroll restoration
 
 ## Install  
-![Version](https://img.shields.io/badge/v0.4.0-000000) ![82.9 KB](https://img.shields.io/badge/82.9_KB-1677FF)  
+![Version](https://img.shields.io/badge/v0.5.0-000000) ![82.9 KB](https://img.shields.io/badge/82.9_KB-1677FF)  
   
   `npm install page-transition`  
   
   ## Usage
+
 Import your page transition styles and wrap your page content with `TransitionProvider` in your root layout.
+
+Set overflow: hidden on the html element.
+
+```css
+html{
+  overflow: hidden;
+}
+```
 
 ```tsx
 import { TransitionProvider } from "page-transition"
@@ -126,9 +136,9 @@ import {TransitionLink} from "page-transition/manual"
 
 ### CSS Mode
 
-The `TransitionProvider` uses a container with a `data-transition` attribute. When navigation starts, it adds the `exit` class and waits for the <mark>animationend event</mark>.
+The `TransitionProvider` uses a container with a `data-transition` attribute. When navigation starts, it adds the exit class to `.current-page` and the enter class to `.next-page`. It then waits for the animationend event on `.next-page`. Once the animation finishes, the clones are hidden.
 
-By default, the event listener is attached to `.page-wrapper`, which contains the page's children and is a clone.
+The overlay animation runs independently alongside the page transition. Both start at the same time. If a new page transition starts before the overlay animation has finished, the previous overlay animation is interrupted and restarted.
 
 If `options.overlays` is greater than 0, the animation event is tracked on the last element of the overlay group.
 
@@ -136,9 +146,7 @@ If `options.items` specifies one or more items, the animation event is tracked o
 
 The `.item-wrapper` is provided to group and position animation items. It is primarily intended for transitions that require multiple grouped elements. The number of items in each group can be configured using the options.items array.
 
-Once the animation ends, the scroll position is restored and a new clone of .page-wrapper is created.
-
-After navigation, the exit class is removed and the enter class is added. Once the next animationend event fires, the enter class is removed and the clone is no longer visible.
+Once the animation ends, the scroll position is restored.
 
 ```tsx 
 <div data-transition>
@@ -150,13 +158,9 @@ After navigation, the exit class is removed and the enter class is added. Once t
     </div>
 
     {outside}
-    {children}
-
-    <CurrentPage  
-        // Clone the page-wrapper      
-        children={children}
-    />
-
+    <div className="page-wrapper"> 
+        {children}
+    </div>
 </div>
 ```
 
@@ -186,9 +190,37 @@ overlays: 1
 ```
 
 ```css
+//pages
+@keyframes exitPage{
+    to{
+        opacity: 0;
+    }
+}
+[data-transition] .current-page{
+    z-index: 98;
+    opacity: 1;
+}
+[data-transition] .current-page.exit{
+    animation: exitPage 0s ease 0.4s forwards;
+}
+[data-transition] .next-page{
+    z-index: 97;
+    opacity: 1;
+}
+@keyframes enterPage{
+    to{
+        opacity: 1;
+    }
+}
+[data-transition] .next-page.enter{
+    opacity: 1;
+    animation: enterPage 0s ease 0.9s forwards;
+}
+
+//overlay
 [data-transition] .overlay{
     position: fixed;
-    z-index: 98;
+    z-index: 99;
     inset: 0;
     background: white;
     
@@ -232,9 +264,37 @@ overlays: 2
 ```
   
 ```css
+//pages
+@keyframes exitPage{
+    to{
+        opacity: 0;
+    }
+}
+[data-transition] .current-page{
+    z-index: 98;
+    opacity: 1;
+}
+[data-transition] .current-page.exit{
+    animation: exitPage 0s ease 1.2s forwards;
+}
+[data-transition] .next-page{
+    z-index: 97;
+    opacity: 1;
+}
+@keyframes enterPage{
+    to{
+        opacity: 1;
+    }
+}
+[data-transition] .next-page.enter{
+    opacity: 1;
+    animation: enterPage 0s ease 2.4s forwards;
+}
+
+//overlays
 [data-transition] .overlay:nth-child(1){
     position: fixed;
-    z-index: 98;
+    z-index: 99;
     inset: 0;
     background: white;
     
@@ -267,7 +327,7 @@ overlays: 2
 
 [data-transition] .overlay:nth-child(2){
     position: fixed;
-    z-index: 99;
+    z-index: 100;
     inset: 0;
 
     background: black;
@@ -313,9 +373,36 @@ items: [10, 0]
 ```
 
 ```scss
+//pages
+@keyframes exitPage{
+    to{
+        opacity: 0;
+    }
+}
+[data-transition] .current-page{
+    z-index: 98;
+    opacity: 1;
+}
+[data-transition] .current-page.exit{
+    animation: exitPage 0s ease 2.8s forwards;
+}
+[data-transition] .next-page{
+    z-index: 97;
+    opacity: 1;
+}
+@keyframes enterPage{
+    to{
+        opacity: 1;
+    }
+}
+[data-transition] .next-page.enter{
+    opacity: 1;
+    animation: enterPage 0s ease 5.6s forwards;
+}
+
 [data-transition] .item-wrapper{
     position: fixed;
-    z-index: 98;
+    z-index: 99;
     inset: 0;
 
     display: grid;
@@ -373,9 +460,36 @@ items: [10, 10]
 ```
 
 ```scss
+//pages
+@keyframes exitPage{
+    to{
+        opacity: 0;
+    }
+}
+[data-transition] .current-page{
+    z-index: 98;
+    opacity: 1;
+}
+[data-transition] .current-page.exit{
+    animation: exitPage 0s ease 3.9s forwards;
+}
+[data-transition] .next-page{
+    z-index: 97;
+    opacity: 1;
+}
+@keyframes enterPage{
+    to{
+        opacity: 1;
+    }
+}
+[data-transition] .next-page.enter{
+    opacity: 1;
+    animation: enterPage 0s ease 7.8s forwards;
+}
+
 [data-transition] .item-wrapper{
     position: fixed;
-    z-index: 98;
+    z-index: 99;
     inset: 0;
 
     display: grid;
@@ -508,20 +622,5 @@ const { saveRef } = useActiveLink()
         {linkName}
     </TransitionLink>
 </li>
-
-```
-
-**useExitFinish**  
-Returns true after the exit transition or when resolveFn is called.
-
-```tsx
-import { useExitFinish } from "page-transition"
-
-const {exitFinish} = useExitFinish()
-    
-useEffect(()=>{
-         
-},[exitFinish])
-
 
 ```

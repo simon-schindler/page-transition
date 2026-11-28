@@ -5,8 +5,9 @@ import type { RefObject } from "react";
 
 interface ContextProps{
     handleLinkClick: RefObject<((e: React.MouseEvent, url:string)=>void)>
-    resolveFn?: RefObject<(()=>void)|null>
-    state?: RefObject<'idle'|'exiting'|'entering'>
+    resolveFn: RefObject<(()=>void)|null>
+    state: RefObject<'idle'|'exiting'|'entering'>
+    pageWrapper: RefObject<HTMLDivElement|null>
 }
 
 export const ManualContext = createContext<ContextProps|null>(null)

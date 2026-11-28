@@ -16,7 +16,8 @@ import { usePopState } from "../hooks/usePopState";
 
 import { dispatchNextPathname } from "./ActiveLinkContext"
 
-import { CurrentPage } from "../components/CurrentPage";
+import { ClonePage } from "../components/css/ClonePage";
+
 
 interface TransitionOptions{
     overlays?: number
@@ -29,8 +30,8 @@ interface DefaultOptions{
 
 interface ProviderProps{
     outside?: ReactNode
+    options?: TransitionOptions
     scroll: 'auto'|'top'
-    options: TransitionOptions
     children: ReactNode
 }
 export function CssTransitionProvider({ 
@@ -53,7 +54,7 @@ export function CssTransitionProvider({
     const firstItems = useRef<(HTMLDivElement|null)[]>([])
     const secondItems = useRef<(HTMLDivElement|null)[]>([])
 
-    const group=useRef<'overlay'|null>(null)
+    const resolveLoadFn = useRef<(()=>void) | null>(null)
     
     const pathname = usePathname()
     
@@ -62,49 +63,76 @@ export function CssTransitionProvider({
         initPathname: pathname
     })
     
-    const state = useRef<'idle'|'exiting'|'entering'>('idle')
+    const state = useRef<'idle'|'run'>('idle')
     const basePath = useRef<string|null>(null)
     
-    const [newSnapshot, setNewSnapshot]=useState(0)
-    const [visible, setVisible]=useState(false)
+    
+    
+    const pageWrapper = useRef<HTMLDivElement|null>(null)
     const currentPage = useRef<HTMLDivElement|null>(null)
+    const nextPage = useRef<HTMLDivElement|null>(null)
+    
 
     const handleLinkClick = useRef<((e: React.MouseEvent, url:string)=>void)>(()=>{})
 
-    const animationEndHandler = useAnimationEndHandler()
+    const animationEndHandlerOverlay = useAnimationEndHandler()
+    const animationEndHandlerPage = useAnimationEndHandler()
     
-    const elArray = defaultOptions.items[0] > 0 ? firstItems : 
-        defaultOptions.overlays > 0 ? overlays : currentPage
-        
-    group.current = defaultOptions.overlays > 0 && defaultOptions.items[0] === 0 ?
-    'overlay':null
-
-    const animationEndData = useAnimationEndData({
-        elArray,
-        group: group
+    const elArrayOverlays = defaultOptions.items[0] > 0 ? firstItems : 
+        defaultOptions.overlays > 0 ? overlays : null
+  
+    const animationEndDataOverlay = useAnimationEndData({
+        elArray: elArrayOverlays
     })
-
+    
+    
+    const animationEndDataPage = useAnimationEndData({
+        elArray: nextPage,
+    })
+    
     usePopState({
         container,
         basePath,
-        animationEndData,
-        animationEndHandler,
         state,
-        setVisible,
-        setNewSnapshot
+        animationEndHandlerPage,
+        animationEndHandlerOverlay,
+        animationEndDataPage,
+        animationEndDataOverlay,
+        pageWrapper,
+        currentPage,
+        nextPage,
+        resolveLoadFn
     })
+    
     useHandleLinkClick({
         container,
         handleLinkClick,
         basePath,
-        animationEndData,
-        animationEndHandler,
         state,
-        setVisible,
-        setNewSnapshot
-        
+        animationEndHandlerPage,
+        animationEndHandlerOverlay,
+        animationEndDataPage,
+        animationEndDataOverlay,
+        pageWrapper,
+        currentPage,
+        nextPage,
+        resolveLoadFn
     })
-    useScrollRestoration({scroll})
+    
+    useScrollRestoration({scroll, pageWrapper})
+    
+    //listener
+    useEffect(()=>{
+        let count = 0
+        currentPage.current?.addEventListener('animationend',(e)=>{
+            
+            if(e.target !== e.currentTarget)return
+             
+            container.current?.classList.add('trigger')
+            console.log('fire')
+        })
+        
+    },[])
 
     useEffect(()=>{
         if(mount.current.mounted === false && 
@@ -121,7 +149,9 @@ export function CssTransitionProvider({
       
     const value=useMemo(()=>({
         handleLinkClick, 
-        pageWrapper:currentPage,
+        pageWrapper,
+        currentPage,
+        nextPage,
         overlays, 
         itemWrapper, 
         firstItems, 
@@ -174,13 +204,20 @@ export function CssTransitionProvider({
                         }
                     </div>
                 }
-                {outside}   
-                {children} 
-                <CurrentPage 
-                newSnapshot={newSnapshot}
-                visiblity={visible}
+                {outside}  
+                <div 
+                ref={pageWrapper}
+                className="page-wrapper"
+                style={{height: '100dvh', overflow:'auto', scrollbarGutter:'stable'}}
+                > 
+                    {children}
+                </div>
+                
+                <ClonePage
+                pageWrapper={pageWrapper}
                 currentPage={currentPage}
-                children={children}
+                nextPage={nextPage}
+                resolveLoadFn={resolveLoadFn}
                 />
             </div>
         </CssContext.Provider>
