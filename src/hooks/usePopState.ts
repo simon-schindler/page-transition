@@ -2,16 +2,14 @@
 
 import { useEffect, useRef } from "react"
 
-
 import type { RefObject } from "react"
 
-import { useAnimationEndObj } from "./useAnimationEndObj"
+import { useAnimationEndObjects } from "./useAnimationEndObjects"
 import { animationEnd } from "../functions/animationEnd"
 
-import { dispatchNextPathname } from "../context/ActiveLinkContext"
-
-
 import type { AnimationEndData, AnimationEndHandler } from "../types/animationEnd.types"
+
+import { dispatchNextPathname } from "../context/ActiveLinkContext"
 
 interface Props{
     container: RefObject<HTMLDivElement|null>
@@ -44,93 +42,23 @@ export function usePopState({
 
     const promise = useRef<Promise<void>|null>(null)
     
-    //overlay
-    const afterExit = useAnimationEndObj({
-        animationEndData: animationEndDataOverlay,
-        fn: ()=>{
-            container.current?.classList.remove('exit')
-            container.current?.classList.add('enter')
-            
-            animationEnd({
-                animationEndObj: removeEnter,
-                animationEndHandler: animationEndHandlerOverlay
-            })
-        } 
+    const {
+        afterExitOverlay,
+        removeEnterOverlay,
+        removeEnterPage,
+        afterEnterPendingPage
+    } = useAnimationEndObjects({
+        animationEndDataOverlay,
+        animationEndDataPage,
+        animationEndHandlerOverlay,
+        animationEndHandlerPage,
+        container,
+        pageWrapper,
+        currentPage,
+        nextPage,
+        currentPath,
+        state
     })
-
-    const removeEnter = useAnimationEndObj({
-        animationEndData: animationEndDataOverlay,
-        fn: ()=>{
-            container.current?.classList.remove('enter')
-        }
-    })
-
-    //page
-    const removeEnterPage =useAnimationEndObj({
-        animationEndData: animationEndDataPage,
-        fn:()=>{
-            currentPath.current = window.location.pathname
-
-            window.dispatchEvent(new CustomEvent('visible',{detail:false}))
-            
-            if(pageWrapper.current)pageWrapper.current.style.overflow = "auto"
-            
-            container.current?.classList.remove('trigger')
-            
-            currentPage.current?.classList.remove('exit')
-            nextPage.current?.classList.remove('enter')
-            
-            state.current = 'idle'
-            
-            window.dispatchEvent(new CustomEvent('snapshot',{detail:{
-                currentPage:true
-            }}))
-        }
-    })
-
-    const afterEnterPendingPage =useAnimationEndObj({
-        animationEndData: animationEndDataPage,
-        fn:()=>{
-            currentPath.current = window.location.pathname
-
-            window.dispatchEvent(new CustomEvent('visible',{detail:false}))
-            
-            container.current?.classList.remove('trigger')
-            container.current?.classList.remove('exit')
-            container.current?.classList.remove('enter')
-            
-            currentPage.current?.classList.remove('exit')
-            nextPage.current?.classList.remove('enter')
-            
-            void nextPage.current?.offsetWidth
-            
-            window.dispatchEvent(new CustomEvent('snapshot',{detail:{
-                currentPage:true,
-                pendingPageToNext: true
-            }}))
-            
-            currentPage.current!.scrollTop = pageWrapper.current?.scrollTop??0
-            window.dispatchEvent(new CustomEvent('visible',{detail:true}))
-            
-            animationEnd({
-                animationEndHandler: animationEndHandlerOverlay,
-                animationEndObj: afterExit
-            })  
-            animationEnd({
-                animationEndHandler:animationEndHandlerPage,
-                animationEndObj: removeEnterPage
-            })
-            
-            container.current?.classList.add('exit')
-            
-            currentPage.current?.classList.add('exit')
-            nextPage.current?.classList.add('enter')
-            
-            state.current = "run"
-        }
-        
-    })
-    
    
     useEffect(()=>{
         const handlePopstate=()=>{
@@ -143,7 +71,7 @@ export function usePopState({
 
                 animationEnd({
                     animationEndHandler: animationEndHandlerOverlay,
-                    animationEndObj: afterExit
+                    animationEndObj: afterExitOverlay
                 })           
                 animationEnd({
                     animationEndHandler: animationEndHandlerPage ,
@@ -155,7 +83,7 @@ export function usePopState({
 
                 window.dispatchEvent(new CustomEvent('visible',{detail:true}))
                 
-                    
+        
                 promise.current = new Promise<void>((resolve)=>{
                     resolveLoadFn.current=resolve
 
@@ -232,11 +160,11 @@ export function usePopState({
                         window.dispatchEvent(new CustomEvent('visible',{detail:true}))
                         animationEnd({
                             animationEndHandler: animationEndHandlerOverlay,
-                            animationEndObj: afterExit
+                            animationEndObj: afterExitOverlay
                         }) 
                         animationEnd({
                             animationEndHandler:animationEndHandlerPage,
-                            animationEndObj: removeEnter
+                            animationEndObj: removeEnterPage
                         })
 
                         container.current?.classList.add('exit')
