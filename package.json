@@ -1,6 +1,6 @@
 {
     "name": "page-transition",
-    "version": "0.5.2",
+    "version": "0.5.3",
     "description": "A page transition library for the Next.js App Router.",
     "keywords": [
         "next.js",

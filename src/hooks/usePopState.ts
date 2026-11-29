@@ -138,26 +138,14 @@ export function usePopState({
                         })
                     }else{
                         if(currentPath.current === window.location.pathname)return
-                        
-            
-                        window.dispatchEvent(new CustomEvent('visible',{detail:false}))
-                        
-                        
-                        container.current?.classList.remove('exit')
-                        container.current?.classList.remove('enter')
 
-                        currentPage.current?.classList.remove('exit')
-                        nextPage.current?.classList.remove('enter')
-                            
-                        void nextPage.current?.offsetWidth
-                            
                         window.dispatchEvent(new CustomEvent('snapshot',{detail:{
-                            currentPage:true,
                             pendingPageToNext: true
                         }}))
                             
                         currentPage.current!.scrollTop = pageWrapper.current?.scrollTop??0
                         window.dispatchEvent(new CustomEvent('visible',{detail:true}))
+                        
                         animationEnd({
                             animationEndHandler: animationEndHandlerOverlay,
                             animationEndObj: afterExitOverlay
