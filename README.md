@@ -165,12 +165,14 @@ Once the animation ends, the scroll position is restored.
 ```
 
 
-To access the page wrapper, overlays, item wrapper, and their respective items, use `useTransitionContext`.
+To access the page wrapper, page clones, overlays, item wrapper, and their respective items, use `useTransitionContext`.
 ```ts
 import { useTransitionContext } from "page-transition/css"
 
 const {
     pageWrapper,
+    currentPage,
+    nextPage,
     overlays, 
     itemWrapper, 
     firstItems, 
@@ -603,7 +605,7 @@ Once the animation finishes, `state.current` should be set to `idle`.
 ```ts
 import { useTransitionContext } from "page-transition/manual"
 
-const { resolveFn, state } = useTransitionContext()
+const { resolveFn, state, pageWrapper } = useTransitionContext()
 
 ```
 
