@@ -12,7 +12,7 @@ A page transition library for the Next.js App Router.
 - Scroll restoration
 
 ## Install  
-![Version](https://img.shields.io/badge/v0.5.1-000000) ![102.8 KB](https://img.shields.io/badge/102.8_KB-1677FF)  
+![Version](https://img.shields.io/badge/v0.5.2-000000) ![102.9 KB](https://img.shields.io/badge/102.9_KB-1677FF)  
   
   `npm install page-transition`  
   
@@ -131,7 +131,9 @@ import {TransitionLink} from "page-transition/manual"
 
 The `TransitionProvider` uses a container with a `data-transition` attribute. When navigation starts, it adds the exit class to `.current-page` and the enter class to `.next-page`. It then waits for the animationend event on `.next-page`. Once the animation finishes, the clones are hidden.
 
-The overlay animation runs independently alongside the page transition. Both start at the same time. If a new page transition starts before the overlay animation has finished, the previous overlay animation is interrupted and restarted.
+The overlay animation runs independently alongside the page transition. Both animations start at the same time, but each follows its own animation sequence and completion event. If a new page transition starts before the overlay animation has finished, the previous overlay animation is interrupted and restarted.
+
+The overlay first receives the exit class. Once the animationend event fires, the exit class is removed and the enter class is added. After the enter animation finishes, the enter class is removed.
 
 If `options.overlays` is greater than 0, the animation event is tracked on the last element of the overlay group.
 
@@ -139,17 +141,15 @@ If `options.items` specifies one or more items, the animation event is tracked o
 
 The `.item-wrapper` is provided to group and position animation items. It is primarily intended for transitions that require multiple grouped elements. The number of items in each group can be configured using the options.items array.
 
-Once the animation ends, the scroll position is restored.
+Once the page transition animation finishes, the scroll position is restored.
 
 ```tsx 
 <div data-transition>
     <div className="overlay"/>
-
     <div className="item-wrapper">
         <div className="first-item"/>
         <div className="second-item"/>
     </div>
-
     {outside}
     <div className="page-wrapper"> 
         {children}
