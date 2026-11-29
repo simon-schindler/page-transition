@@ -25,6 +25,7 @@ export function useScrollRestoration({scroll, pageWrapper}:Props){
     })
     
     useEffect(()=>{
+        document.documentElement.style.overflow = 'hidden'
         window.history.scrollRestoration = 'manual'
         
         if(scroll === 'top'){
@@ -38,6 +39,7 @@ export function useScrollRestoration({scroll, pageWrapper}:Props){
         pageWrapper.current?.addEventListener('scroll', handleScroll)
         
         return()=>{
+            document.documentElement.style.overflow = 'auto'
             window.history.scrollRestoration = 'auto'
             pageWrapper.current?.removeEventListener('scroll', handleScroll)
             

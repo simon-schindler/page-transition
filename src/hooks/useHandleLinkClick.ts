@@ -27,6 +27,7 @@ interface Props{
     nextPage: RefObject<HTMLDivElement|null>
     state: RefObject<'idle'|'run'>
     resolveLoadFn: RefObject<(()=>void)|null>
+    currentPath: RefObject<string>
 }
 export function useHandleLinkClick({
     container,
@@ -40,7 +41,8 @@ export function useHandleLinkClick({
     pageWrapper,
     currentPage,
     nextPage,
-    resolveLoadFn
+    resolveLoadFn,
+    currentPath
 }:Props){
     
     const router = useRouter()
@@ -48,7 +50,7 @@ export function useHandleLinkClick({
     
     const promise = useRef<Promise<void>|null>(null)
 
-    const currentPath = useRef('')
+    
     
     //overlay
     const afterExit = useAnimationEndObj({
@@ -217,7 +219,6 @@ export function useHandleLinkClick({
                 
                 if(state.current === 'run'){
                     if(currentPath.current === window.location.pathname){
-                        console.log('block')
                         
                         animationEnd({
                             animationEndObj: removeEnterPage,
@@ -232,11 +233,11 @@ export function useHandleLinkClick({
                     })
                 }else{
                     if(currentPath.current === window.location.pathname)return
-                    
+
         
                     window.dispatchEvent(new CustomEvent('visible',{detail:false}))
                     
-                    container.current?.classList.remove('finish')
+                    
                     container.current?.classList.remove('exit')
                     container.current?.classList.remove('enter')
 

@@ -25,6 +25,7 @@ interface Props{
     nextPage: RefObject<HTMLDivElement|null>
     state: RefObject<'idle'|'run'>
     resolveLoadFn: RefObject<(()=>void)|null>
+    currentPath: RefObject<string>
 }
 export function usePopState({
     container,
@@ -37,12 +38,11 @@ export function usePopState({
     pageWrapper,
     currentPage,
     nextPage,
-    resolveLoadFn
+    resolveLoadFn,
+    currentPath
 }:Props){
 
     const promise = useRef<Promise<void>|null>(null)
-    
-    const currentPath = useRef('')
     
     //overlay
     const afterExit = useAnimationEndObj({
@@ -196,7 +196,6 @@ export function usePopState({
                     
                     if(state.current === 'run'){
                         if(currentPath.current === window.location.pathname){
-                            console.log('block')
                             
                             animationEnd({
                                 animationEndObj: removeEnterPage,
@@ -215,7 +214,7 @@ export function usePopState({
             
                         window.dispatchEvent(new CustomEvent('visible',{detail:false}))
                         
-                        container.current?.classList.remove('finish')
+                        
                         container.current?.classList.remove('exit')
                         container.current?.classList.remove('enter')
 

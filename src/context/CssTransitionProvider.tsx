@@ -2,7 +2,7 @@
 
 import { CssContext } from "./CssContext";
 
-import { useRef, useMemo, useEffect, useState} from "react";
+import { useRef, useMemo, useEffect } from "react";
 import { usePathname } from "next/navigation";
 
 import type { ReactNode } from "react";
@@ -65,8 +65,7 @@ export function CssTransitionProvider({
     
     const state = useRef<'idle'|'run'>('idle')
     const basePath = useRef<string|null>(null)
-    
-    
+    const currentPath = useRef('')
     
     const pageWrapper = useRef<HTMLDivElement|null>(null)
     const currentPage = useRef<HTMLDivElement|null>(null)
@@ -85,7 +84,6 @@ export function CssTransitionProvider({
         elArray: elArrayOverlays
     })
     
-    
     const animationEndDataPage = useAnimationEndData({
         elArray: nextPage,
     })
@@ -101,7 +99,8 @@ export function CssTransitionProvider({
         pageWrapper,
         currentPage,
         nextPage,
-        resolveLoadFn
+        resolveLoadFn,
+        currentPath
     })
     
     useHandleLinkClick({
@@ -116,7 +115,8 @@ export function CssTransitionProvider({
         pageWrapper,
         currentPage,
         nextPage,
-        resolveLoadFn
+        resolveLoadFn,
+        currentPath
     })
     
     useScrollRestoration({scroll, pageWrapper})

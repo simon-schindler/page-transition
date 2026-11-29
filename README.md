@@ -12,7 +12,7 @@ A page transition library for the Next.js App Router.
 - Scroll restoration
 
 ## Install  
-![Version](https://img.shields.io/badge/v0.5.0-000000) ![102.8 KB](https://img.shields.io/badge/102.8_KB-1677FF)  
+![Version](https://img.shields.io/badge/v0.5.1-000000) ![102.8 KB](https://img.shields.io/badge/102.8_KB-1677FF)  
   
   `npm install page-transition`  
   
@@ -20,13 +20,6 @@ A page transition library for the Next.js App Router.
 
 Import your page transition styles and wrap your page content with `TransitionProvider` in your root layout.
 
-Set overflow: hidden on the html element.
-
-```css
-html{
-  overflow: hidden;
-}
-```
 
 ```tsx
 import { TransitionProvider } from "page-transition"
@@ -34,7 +27,7 @@ import './transition-styles.css'
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
+    <html lang="en" style>
       <body>
         <TransitionProvider>
           {children}
