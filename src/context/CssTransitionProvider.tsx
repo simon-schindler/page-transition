@@ -123,13 +123,11 @@ export function CssTransitionProvider({
     
     //listener
     useEffect(()=>{
-        let count = 0
         currentPage.current?.addEventListener('animationend',(e)=>{
             
             if(e.target !== e.currentTarget)return
              
             container.current?.classList.add('trigger')
-            console.log('fire')
         })
         
     },[])

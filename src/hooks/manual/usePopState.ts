@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { dispatchNextPathname } from "../../context/ActiveLinkContext";
-import { useExitFinishContext } from "../../context/ExitFinishContext"
+
 import type { RefObject } from "react";
 
 interface Props{

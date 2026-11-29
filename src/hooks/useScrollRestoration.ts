@@ -12,7 +12,6 @@ interface Props{
 export function useScrollRestoration({scroll, pageWrapper}:Props){
     
     const saveScrollY=()=>{
-        console.log(window.history.state)
         window.history.replaceState({
             ...window.history.state,
             scrollY: pageWrapper.current?.scrollTop

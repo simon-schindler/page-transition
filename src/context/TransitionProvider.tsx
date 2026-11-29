@@ -6,7 +6,6 @@ import { ManualTransitionProvider } from "./ManualTransitionProvider";
 import type { ReactNode } from "react";
 
 import { ActiveLinkProvider } from "./ActiveLinkContext";
-import { ExitFinishProvider } from "./ExitFinishContext";
 
 interface TransitionOptions{
     overlays?: number
@@ -36,24 +35,22 @@ export function TransitionProvider(props: ProviderProps){
     
     return(
         <ActiveLinkProvider>
-            <ExitFinishProvider>
-                {
-                    props.mode === 'manual' ?
-                    <ManualTransitionProvider
-                    scroll={scroll}
-                    outside={props.outside}
-                    children={children}
-                    />
-                    :
-                    <CssTransitionProvider
-                    scroll={scroll}
-                    outside={props.outside}
-                    options={props.options}
-                    children={children}
-                    />
+            {
+                props.mode === 'manual' ?
+                <ManualTransitionProvider
+                scroll={scroll}
+                outside={props.outside}
+                children={children}
+                />
+                :
+                <CssTransitionProvider
+                scroll={scroll}
+                outside={props.outside}
+                options={props.options}
+                children={children}
+                />
                     
-                }
-            </ExitFinishProvider>
+            }
         </ActiveLinkProvider>
     )
 
