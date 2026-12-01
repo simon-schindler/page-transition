@@ -1,9 +1,7 @@
-"use client"
+import { RefObject, useEffect, useRef } from "react";
 
-import { useEffect, useRef } from "react";
+
 import { dispatchNextPathname } from "../../context/ActiveLinkContext";
-
-import type { RefObject } from "react";
 
 interface Props{
     resolveFn: RefObject<(()=>void)|null>
@@ -15,7 +13,7 @@ interface Props{
     resolveLoadFn: RefObject<(()=>void)|null>
 }
 
-export function usePopState({
+export function useHandleNavigation({
     resolveFn,
     rejectFn,
     state,
@@ -23,17 +21,19 @@ export function usePopState({
     pageWrapper,
     currentPage,
     resolveLoadFn
-}: Props){
-    
+}:Props){
+
     const promise =useRef<null| Promise<void>>(null)
     const loadPromise = useRef<null| Promise<void>>(null)
+
     
     useEffect(()=>{
-        const handlePopstate=()=>{
+        const handleNavigate=(e: NavigateEvent)=>{
+            const pathname = new URL(e.destination.url).pathname
+            const nextPathname = pathname.slice(basePath.current?.length??0)
             
             rejectFn.current?.()
-
-            const nextPathname = window.location.pathname.slice(basePath.current?.length??0)
+            
             dispatchNextPathname(nextPathname)
             
             if(pageWrapper.current)pageWrapper.current.style.overflow = "hidden"
@@ -76,8 +76,9 @@ export function usePopState({
             })
             
         }
-        window.addEventListener('popstate', handlePopstate)
+        navigation.addEventListener('navigate', handleNavigate)
 
-        return()=>window.removeEventListener('popstate',handlePopstate)
+        return()=>navigation.removeEventListener('navigate', handleNavigate)
     },[])
+
 }

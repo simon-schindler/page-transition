@@ -1,7 +1,11 @@
 {
     "name": "page-transition",
-    "version": "0.5.3",
+    "version": "0.6.0",
     "description": "A page transition library for the Next.js App Router.",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/simon-schindler/page-transition.git"
+    },
     "keywords": [
         "next.js",
         "nextjs",
@@ -16,15 +20,15 @@
     "exports": {
         ".": {
             "types": "./dist/index.d.ts",
-            "default": "./dist/index.js"
+            "import": "./dist/index.js"
         },
         "./css": {
             "types": "./dist/css.d.ts",
-            "default": "./dist/css.js"
+            "import": "./dist/css.js"
         },
         "./manual": {
             "types": "./dist/manual.d.ts",
-            "default": "./dist/manual.js"
+            "import": "./dist/manual.js"
         }
     },
     "scripts": {
@@ -38,6 +42,6 @@
     "devDependencies": {
         "@types/react": "^19.3.0",
         "@types/react-dom": "^19.3.0",
-        "typescript": "^5.9.3"
+        "typescript": "^7.0.2"
     }
 }

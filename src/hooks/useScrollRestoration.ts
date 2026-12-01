@@ -42,7 +42,6 @@ export function useScrollRestoration({scroll, pageWrapper}:Props){
             document.documentElement.style.overflow = 'auto'
             window.history.scrollRestoration = 'auto'
             pageWrapper.current?.removeEventListener('scroll', handleScroll)
-            
         }
     },[])
 }

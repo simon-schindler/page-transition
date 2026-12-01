@@ -4,7 +4,6 @@ import { createContext, useContext } from "react";
 import type { RefObject } from "react";
 
 interface ContextProps{
-    handleLinkClick: RefObject<((e: React.MouseEvent, url:string)=>void)>
     pageWrapper: RefObject<HTMLDivElement|null>
     currentPage: RefObject<HTMLDivElement|null>
     nextPage: RefObject<HTMLDivElement|null>

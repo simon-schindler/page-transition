@@ -2,7 +2,7 @@ import { useRef, useEffect } from "react";
 
 import type { RefObject } from "react";
 
-import type { AnimationEndData, AnimationEndObj } from "../types/animationEnd.types"
+import type { AnimationEndData, AnimationEndObj } from "../../types/animationEnd.types"
 
 interface Props{
     animationEndData: RefObject<AnimationEndData>,

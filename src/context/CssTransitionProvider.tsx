@@ -7,17 +7,15 @@ import { usePathname } from "next/navigation";
 
 import type { ReactNode } from "react";
 
-import { useAnimationEndHandler } from "../hooks/useAnimationEndHandler";
-import { useAnimationEndData } from "../hooks/useAnimationEndData";
+import { useAnimationEndHandler } from "../hooks/css/useAnimationEndHandler";
+import { useAnimationEndData } from "../hooks/css/useAnimationEndData";
 
-import { useHandleLinkClick } from "../hooks/useHandleLinkClick";
+import { useHandleNavigation } from "../hooks/css/useHandleNavigation";
 import { useScrollRestoration } from "../hooks/useScrollRestoration";
-import { usePopState } from "../hooks/usePopState";
 
 import { dispatchNextPathname } from "./ActiveLinkContext"
 
 import { ClonePage } from "../components/css/ClonePage";
-
 
 interface TransitionOptions{
     overlays?: number
@@ -71,45 +69,23 @@ export function CssTransitionProvider({
     const currentPage = useRef<HTMLDivElement|null>(null)
     const nextPage = useRef<HTMLDivElement|null>(null)
     
-
-    const handleLinkClick = useRef<((e: React.MouseEvent, url:string)=>void)>(()=>{})
-
-    const animationEndHandlerOverlay = useAnimationEndHandler()
-    const animationEndHandlerPage = useAnimationEndHandler()
+    const animationEndHandler = useAnimationEndHandler()
     
     const elArrayOverlays = defaultOptions.items[0] > 0 ? firstItems : 
         defaultOptions.overlays > 0 ? overlays : null
-  
     const animationEndDataOverlay = useAnimationEndData({
         elArray: elArrayOverlays
     })
-    
+
     const animationEndDataPage = useAnimationEndData({
         elArray: nextPage,
     })
     
-    usePopState({
+    useHandleNavigation({
         container,
         basePath,
         state,
-        animationEndHandlerPage,
-        animationEndHandlerOverlay,
-        animationEndDataPage,
-        animationEndDataOverlay,
-        pageWrapper,
-        currentPage,
-        nextPage,
-        resolveLoadFn,
-        currentPath
-    })
-    
-    useHandleLinkClick({
-        container,
-        handleLinkClick,
-        basePath,
-        state,
-        animationEndHandlerPage,
-        animationEndHandlerOverlay,
+        animationEndHandler,
         animationEndDataPage,
         animationEndDataOverlay,
         pageWrapper,
@@ -121,15 +97,17 @@ export function CssTransitionProvider({
     
     useScrollRestoration({scroll, pageWrapper})
     
-    //listener
+    
     useEffect(()=>{
-        currentPage.current?.addEventListener('animationend',(e)=>{
-            
+        const handleAnimationEnd=(e: AnimationEvent)=>{
             if(e.target !== e.currentTarget)return
              
             container.current?.classList.add('trigger')
-        })
+        }
         
+        currentPage.current?.addEventListener('animationend', handleAnimationEnd)
+        
+        return()=>currentPage.current?.removeEventListener('animationend', handleAnimationEnd)
     },[])
 
     useEffect(()=>{
@@ -137,16 +115,15 @@ export function CssTransitionProvider({
             mount.current.initPathname === pathname
         ){
             dispatchNextPathname(pathname)
-            
             basePath.current = window.location.pathname.slice(0, -pathname.length)
+            currentPath.current = window.location.pathname
             return
         }
         mount.current.mounted = true
         
     },[pathname])
       
-    const value=useMemo(()=>({
-        handleLinkClick, 
+    const value=useMemo(()=>({ 
         pageWrapper,
         currentPage,
         nextPage,

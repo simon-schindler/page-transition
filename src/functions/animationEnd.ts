@@ -4,7 +4,10 @@ import type { AnimationEndObj, AnimationEndHandler } from "../types/animationEnd
 
 interface Props{
     animationEndObj:RefObject<AnimationEndObj>
-    animationEndHandler: RefObject<AnimationEndHandler>
+    animationEndHandler: {
+        handler: ((e: AnimationEvent) => void) | null
+        handlerEl: HTMLDivElement | null
+    }
 }
 
 export function animationEnd({
@@ -13,9 +16,9 @@ export function animationEnd({
 }: Props){
     const endObj = animationEndObj.current
     
-    if(animationEndHandler.current.handler && 
-        animationEndHandler.current.handlerEl){
-        animationEndHandler.current.handlerEl.removeEventListener('animationend', animationEndHandler.current.handler)
+    if(animationEndHandler.handler && 
+        animationEndHandler.handlerEl){
+        animationEndHandler.handlerEl.removeEventListener('animationend', animationEndHandler.handler)
     }
     
     if(!endObj.el)return
@@ -27,8 +30,8 @@ export function animationEnd({
         endObj.fn?.()
     }
     
-    animationEndHandler.current.handler = handler
-    animationEndHandler.current.handlerEl = endObj.el
+    animationEndHandler.handler = handler
+    animationEndHandler.handlerEl = endObj.el
     
-    endObj.el?.addEventListener('animationend', animationEndHandler.current.handler)
+    endObj.el?.addEventListener('animationend', handler)
 }

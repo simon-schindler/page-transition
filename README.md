@@ -12,7 +12,7 @@ A page transition library for the Next.js App Router.
 - Scroll restoration
 
 ## Install  
-![Version](https://img.shields.io/badge/v0.5.3-000000) ![102 KB](https://img.shields.io/badge/102_KB-1677FF)  
+![Version](https://img.shields.io/badge/v0.6.0-000000) ![93.6 KB](https://img.shields.io/badge/93.6_KB-1677FF)  
   
   `npm install page-transition`  
   
@@ -93,39 +93,6 @@ options={{
 </TransitionProvider>
 ```
 
-### `TransitionLink`
-#### Props
-
-|Prop|Type|Default|Required
-|---|---|---|---|
-| href | string | - | Yes |
-| className | string | - | - |
-| prefetch | boolean \| "auto" \| null | null | - |
-| onClick | (e: React.MouseEvent)=>void | - | - |
-
-**Prop Descriptions**  
-TransitionLink uses the Next.js Link component internally. For details about navigation behavior and supported props, refer to the official Next.js documentation.
-
-**Description**  
-Triggers the transition. 
-
-*Must be used within the TransitionProvider*
-
-css
-```tsx
-import {TransitionLink} from "page-transition/css"
-
-```  
-manual
-```tsx
-import {TransitionLink} from "page-transition/manual"
-```
-
-```tsx
-<TransitionLink href={"/home"}>
-  Home
-</TransitionLink>
-```
 
 ### CSS Mode
 
@@ -142,6 +109,22 @@ If `options.items` specifies one or more items, the animation event is tracked o
 The `.item-wrapper` is provided to group and position animation items. It is primarily intended for transitions that require multiple grouped elements. The number of items in each group can be configured using the options.items array.
 
 Once the page transition animation finishes, the scroll position is restored.
+
+The animation can be triggered by navigating using the Next.js Link component or by using the browser's back and forward buttons.
+
+Important: The scroll prop on the Next.js Link component should be set to false to prevent Next.js from automatically changing the scroll position during navigation.
+
+```tsx
+import Link from "next/link"
+
+<Link 
+href={href}
+scroll={false}
+>
+    {linkName}
+</Link>
+
+```
 
 ```tsx 
 <div data-transition>
@@ -608,14 +591,18 @@ const { resolveFn, state, pageWrapper } = useTransitionContext()
 Automatically adds the active class to the element when its href matches.
 
 ```tsx
+import Link from "next/link"
 import { useActiveLink } from "page-transition"
 
 const { saveRef } = useActiveLink()
 
 <li ref={saveRef(href)}>
-    <TransitionLink href={href}>
+    <Link 
+    href={href}
+    scroll={false}
+    >
         {linkName}
-    </TransitionLink>
+    </Link>
 </li>
 
 ```

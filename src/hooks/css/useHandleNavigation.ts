@@ -1,23 +1,18 @@
-"use client"
+import { RefObject, useEffect, useRef } from "react";
 
-import { useEffect, useRef } from "react"
+import { animationEnd } from "../../functions/animationEnd";
+import { useAnimationEndObjects } from "./useAnimationEndObjects";
 
-import type { RefObject } from "react"
+import type { AnimationEndData, AnimationEndHandler } from "../../types/animationEnd.types";
 
-import { useAnimationEndObjects } from "./useAnimationEndObjects"
-import { animationEnd } from "../functions/animationEnd"
-
-import type { AnimationEndData, AnimationEndHandler } from "../types/animationEnd.types"
-
-import { dispatchNextPathname } from "../context/ActiveLinkContext"
+import { dispatchNextPathname } from "../../context/ActiveLinkContext";
 
 interface Props{
     container: RefObject<HTMLDivElement|null>
     basePath: RefObject<string|null>
     animationEndDataPage: RefObject<AnimationEndData>
     animationEndDataOverlay: RefObject<AnimationEndData>
-    animationEndHandlerPage:RefObject<AnimationEndHandler>
-    animationEndHandlerOverlay:RefObject<AnimationEndHandler>
+    animationEndHandler:RefObject<AnimationEndHandler>
     pageWrapper: RefObject<HTMLDivElement|null>
     currentPage: RefObject<HTMLDivElement|null>
     nextPage: RefObject<HTMLDivElement|null>
@@ -25,12 +20,12 @@ interface Props{
     resolveLoadFn: RefObject<(()=>void)|null>
     currentPath: RefObject<string>
 }
-export function usePopState({
+
+export function useHandleNavigation({
     container,
     basePath,
     state,
-    animationEndHandlerPage,
-    animationEndHandlerOverlay,
+    animationEndHandler,
     animationEndDataPage,
     animationEndDataOverlay,
     pageWrapper,
@@ -40,41 +35,41 @@ export function usePopState({
     currentPath
 }:Props){
 
-    const promise = useRef<Promise<void>|null>(null)
-    
+    const promise = useRef<Promise<void>>(null)
+
     const {
-        afterExitOverlay,
-        removeEnterOverlay,
-        removeEnterPage,
+        afterExitOverlay,  
+        removeEnterPage, 
         afterEnterPendingPage
     } = useAnimationEndObjects({
-        animationEndDataOverlay,
-        animationEndDataPage,
-        animationEndHandlerOverlay,
-        animationEndHandlerPage,
-        container,
-        pageWrapper,
-        currentPage,
-        nextPage,
-        currentPath,
-        state
+        animationEndHandler,
+        animationEndDataPage, 
+        animationEndDataOverlay, 
+        container, 
+        pageWrapper, 
+        currentPage, 
+        nextPage, 
+        currentPath, 
+        state 
     })
-   
+
     useEffect(()=>{
-        const handlePopstate=()=>{
-            const nextPathname = window.location.pathname.slice(basePath.current?.length??0)
+        const handleNavigate=(e: NavigateEvent)=>{
+            const pathname = new URL(e.destination.url).pathname
+            const nextPathname = pathname.slice(basePath.current?.length??0)
+            
             dispatchNextPathname(nextPathname)
 
             if(state.current === 'idle'){ 
 
-                currentPath.current = window.location.pathname
+                currentPath.current = pathname
 
                 animationEnd({
-                    animationEndHandler: animationEndHandlerOverlay,
+                    animationEndHandler: animationEndHandler.current.overlay,
                     animationEndObj: afterExitOverlay
                 })           
                 animationEnd({
-                    animationEndHandler: animationEndHandlerPage ,
+                    animationEndHandler: animationEndHandler.current.page ,
                     animationEndObj: removeEnterPage
                 })
 
@@ -97,7 +92,6 @@ export function usePopState({
                 }).then(()=>{
 
                     if(pageWrapper.current) pageWrapper.current.scrollTop = window.history.state.scrollY??0
-                    console.log(window.history.state.scrollY)
                     if(nextPage.current) nextPage.current.scrollTop = window.history.state.scrollY??0
 
                     if(currentPage.current) currentPage.current.style.animationPlayState = "running"
@@ -123,18 +117,18 @@ export function usePopState({
                 }).then(()=>{
                     
                     if(state.current === 'run'){
-                        if(currentPath.current === window.location.pathname){
+                        if(currentPath.current === pathname){
                             
                             animationEnd({
                                 animationEndObj: removeEnterPage,
-                                animationEndHandler:animationEndHandlerPage
+                                animationEndHandler:animationEndHandler.current.page
                             })
                             
                             return
                         }
                         animationEnd({
                             animationEndObj: afterEnterPendingPage,
-                            animationEndHandler: animationEndHandlerPage 
+                            animationEndHandler: animationEndHandler.current.page 
                         })
                     }else{
                         if(currentPath.current === window.location.pathname)return
@@ -147,11 +141,11 @@ export function usePopState({
                         window.dispatchEvent(new CustomEvent('visible',{detail:true}))
                         
                         animationEnd({
-                            animationEndHandler: animationEndHandlerOverlay,
+                            animationEndHandler: animationEndHandler.current.overlay,
                             animationEndObj: afterExitOverlay
                         }) 
                         animationEnd({
-                            animationEndHandler:animationEndHandlerPage,
+                            animationEndHandler:animationEndHandler.current.page,
                             animationEndObj: removeEnterPage
                         })
 
@@ -164,8 +158,9 @@ export function usePopState({
                 })
             }
         }
-        window.addEventListener('popstate', handlePopstate)
-        
-        return()=>window.removeEventListener('popstate', handlePopstate)
-    },[])  
+        navigation.addEventListener('navigate', handleNavigate)
+
+        return()=>navigation.removeEventListener('navigate', handleNavigate)
+    },[])
+
 }

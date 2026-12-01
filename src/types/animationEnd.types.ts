@@ -8,6 +8,12 @@ export interface AnimationEndObj{
 }
 
 export interface AnimationEndHandler {
-    handler: ((e: AnimationEvent) => void) | null
-    handlerEl: HTMLDivElement | null
+    page:{
+        handler: ((e: AnimationEvent) => void) | null
+        handlerEl: HTMLDivElement | null
+    },
+    overlay:{
+        handler: ((e: AnimationEvent) => void) | null
+        handlerEl: HTMLDivElement | null
+    },
 }

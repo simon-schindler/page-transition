@@ -7,8 +7,8 @@ import { usePathname } from "next/navigation";
 
 import type { ReactNode } from "react";
 
-import { usePopState } from "../hooks/manual/usePopState";
-import { useHandleLinkClick } from "../hooks/manual/useHandleLinkClick";
+import { useHandleNavigation } from "../hooks/manual/useHandleNavigation";
+
 import { useScrollRestoration } from "../hooks/useScrollRestoration";
 import { dispatchNextPathname } from "./ActiveLinkContext"
 
@@ -43,17 +43,8 @@ export function ManualTransitionProvider({
         initPathname: pathname
     })
     
-    usePopState({
-        resolveFn, 
-        rejectFn,
-        state,
-        basePath,
-        pageWrapper,
-        currentPage,
-        resolveLoadFn
-    })
-    useHandleLinkClick({
-        handleLinkClick,
+    
+    useHandleNavigation({
         resolveFn,
         rejectFn,
         state,
@@ -62,6 +53,7 @@ export function ManualTransitionProvider({
         currentPage,
         resolveLoadFn
     })
+    
     useScrollRestoration({ scroll, pageWrapper })
 
     useEffect(()=>{

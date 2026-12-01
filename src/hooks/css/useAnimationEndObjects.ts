@@ -1,13 +1,12 @@
 "use  client"
 import { useAnimationEndObj } from "./useAnimationEndObj"
-import { animationEnd } from "../functions/animationEnd"
+import { animationEnd } from "../../functions/animationEnd"
 import type { RefObject } from "react"
-import type { AnimationEndData, AnimationEndHandler } from "../types/animationEnd.types"
+import type { AnimationEndData, AnimationEndHandler } from "../../types/animationEnd.types"
 interface Props{
     animationEndDataPage: RefObject<AnimationEndData>
     animationEndDataOverlay: RefObject<AnimationEndData>
-    animationEndHandlerPage:RefObject<AnimationEndHandler>
-    animationEndHandlerOverlay:RefObject<AnimationEndHandler>
+    animationEndHandler:RefObject<AnimationEndHandler>
     container: RefObject<HTMLDivElement|null>
     pageWrapper: RefObject<HTMLDivElement|null>
     currentPage: RefObject<HTMLDivElement|null>
@@ -16,8 +15,7 @@ interface Props{
     state: RefObject<'idle'|'run'>
 }
 export function useAnimationEndObjects({
-    animationEndHandlerPage,
-    animationEndHandlerOverlay,
+    animationEndHandler,
     animationEndDataPage,
     animationEndDataOverlay,
     container,
@@ -38,7 +36,7 @@ export function useAnimationEndObjects({
             
             animationEnd({
                 animationEndObj: removeEnterOverlay,
-                animationEndHandler: animationEndHandlerOverlay
+                animationEndHandler: animationEndHandler.current.overlay
             })
         } 
     })
@@ -99,11 +97,11 @@ export function useAnimationEndObjects({
             window.dispatchEvent(new CustomEvent('visible',{detail:true}))
             
             animationEnd({
-                animationEndHandler: animationEndHandlerOverlay,
+                animationEndHandler: animationEndHandler.current.overlay,
                 animationEndObj: afterExitOverlay
             })  
             animationEnd({
-                animationEndHandler:animationEndHandlerPage,
+                animationEndHandler:animationEndHandler.current.page,
                 animationEndObj: removeEnterPage
             })
             
