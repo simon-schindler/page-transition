@@ -56,8 +56,9 @@ export function useHandleNavigation({
     useEffect(()=>{
         const handleNavigate=(e: NavigateEvent)=>{
             const pathname = new URL(e.destination.url).pathname
+            if(pathname === window.location.pathname)return
+
             const nextPathname = pathname.slice(basePath.current?.length??0)
-            
             dispatchNextPathname(nextPathname)
 
             if(state.current === 'idle'){ 

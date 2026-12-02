@@ -77,8 +77,7 @@ export function useAnimationEndObjects({
         fn:()=>{
             currentPath.current = window.location.pathname
 
-            window.dispatchEvent(new CustomEvent('visible',{detail:false}))
-            
+
             container.current?.classList.remove('trigger', 'exit', 'enter')
             
             currentPage.current?.classList.remove('exit')
@@ -88,12 +87,10 @@ export function useAnimationEndObjects({
                 currentPage:true,
                 pendingPageToNext: true
             }}))
+            currentPage.current!.scrollTop = pageWrapper.current?.scrollTop??0
 
             requestAnimationFrame(()=>{
                 requestAnimationFrame(()=>{
-
-                    currentPage.current!.scrollTop = pageWrapper.current?.scrollTop??0
-                    window.dispatchEvent(new CustomEvent('visible',{detail:true}))
                     
                     animationEnd({
                         animationEndHandler: animationEndHandler.current.overlay,
