@@ -30,10 +30,11 @@ export function useHandleNavigation({
     useEffect(()=>{
         const handleNavigate=(e: NavigateEvent)=>{
             const pathname = new URL(e.destination.url).pathname
-            const nextPathname = pathname.slice(basePath.current?.length??0)
-            
+            if(pathname === window.location.pathname)return
+
             rejectFn.current?.()
-            
+
+            const nextPathname = pathname.slice(basePath.current?.length??0)
             dispatchNextPathname(nextPathname)
             
             if(pageWrapper.current)pageWrapper.current.style.overflow = "hidden"
