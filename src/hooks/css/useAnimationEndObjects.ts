@@ -79,40 +79,40 @@ export function useAnimationEndObjects({
 
             window.dispatchEvent(new CustomEvent('visible',{detail:false}))
             
-            container.current?.classList.remove('trigger')
-            container.current?.classList.remove('exit')
-            container.current?.classList.remove('enter')
+            container.current?.classList.remove('trigger', 'exit', 'enter')
             
             currentPage.current?.classList.remove('exit')
             nextPage.current?.classList.remove('enter')
-            
-            void nextPage.current?.offsetWidth
             
             window.dispatchEvent(new CustomEvent('snapshot',{detail:{
                 currentPage:true,
                 pendingPageToNext: true
             }}))
-            
-            currentPage.current!.scrollTop = pageWrapper.current?.scrollTop??0
-            window.dispatchEvent(new CustomEvent('visible',{detail:true}))
-            
-            animationEnd({
-                animationEndHandler: animationEndHandler.current.overlay,
-                animationEndObj: afterExitOverlay
-            })  
-            animationEnd({
-                animationEndHandler:animationEndHandler.current.page,
-                animationEndObj: removeEnterPage
+
+            requestAnimationFrame(()=>{
+                requestAnimationFrame(()=>{
+
+                    currentPage.current!.scrollTop = pageWrapper.current?.scrollTop??0
+                    window.dispatchEvent(new CustomEvent('visible',{detail:true}))
+                    
+                    animationEnd({
+                        animationEndHandler: animationEndHandler.current.overlay,
+                        animationEndObj: afterExitOverlay
+                    })  
+                    animationEnd({
+                        animationEndHandler:animationEndHandler.current.page,
+                        animationEndObj: removeEnterPage
+                    })
+                    
+                    container.current?.classList.add('exit')
+                    
+                    currentPage.current?.classList.add('exit')
+                    nextPage.current?.classList.add('enter')
+                    
+                    state.current = "run"
+                })
             })
-            
-            container.current?.classList.add('exit')
-            
-            currentPage.current?.classList.add('exit')
-            nextPage.current?.classList.add('enter')
-            
-            state.current = "run"
         }
-        
     })
  
 return {
