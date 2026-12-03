@@ -96,7 +96,9 @@ export function ClonePage({
             )
             update.current.pendingPage = false
         } 
+        
         resolveLoadFn.current?.()
+        resolveLoadFn.current = null
     },[pathname])
 
     const pageStyles: React.CSSProperties={

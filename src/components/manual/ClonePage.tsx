@@ -73,11 +73,10 @@ export function ClonePage({
                 ...Array.from(pageWrapper.current.childNodes).map((node)=>node.cloneNode(true))
             )
             update.current.nextPage = false
-            
         }
 
-        
         resolveLoadFn.current?.()
+        resolveLoadFn.current = null
     },[pathname])
 
     const pageStyles: React.CSSProperties={

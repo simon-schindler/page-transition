@@ -36,6 +36,7 @@ export function useHandleNavigation({
 }:Props){
 
     const promise = useRef<Promise<void>>(null)
+    const rafId = useRef<number|null>(null)
 
     const {
         afterExitOverlay,  
@@ -50,7 +51,8 @@ export function useHandleNavigation({
         currentPage, 
         nextPage, 
         currentPath, 
-        state 
+        state,
+        rafId
     })
 
     useEffect(()=>{
@@ -62,7 +64,11 @@ export function useHandleNavigation({
             dispatchNextPathname(nextPathname)
 
             if(state.current === 'idle'){ 
-
+                if (rafId.current !== null){
+                    cancelAnimationFrame(rafId.current)
+                    rafId.current = null
+                }
+                
                 currentPath.current = pathname
 
                 animationEnd({
@@ -124,7 +130,8 @@ export function useHandleNavigation({
                                 animationEndObj: removeEnterPage,
                                 animationEndHandler:animationEndHandler.current.page
                             })
-                            
+
+                            promise.current = null
                             return
                         }
                         animationEnd({
@@ -132,8 +139,10 @@ export function useHandleNavigation({
                             animationEndHandler: animationEndHandler.current.page 
                         })
                     }else{
-                        if(currentPath.current === window.location.pathname)return
-
+                        if(currentPath.current === window.location.pathname){
+                            promise.current = null
+                            return
+                        }
                         window.dispatchEvent(new CustomEvent('snapshot',{detail:{
                             pendingPageToNext: true
                         }}))
@@ -155,7 +164,10 @@ export function useHandleNavigation({
                         currentPage.current?.classList.add('exit')
                         nextPage.current?.classList.add('enter')
                         state.current = "run"
+ 
                     }
+                    
+                    promise.current = null
                 })
             }
         }

@@ -5,7 +5,6 @@ import { dispatchNextPathname } from "../../context/ActiveLinkContext";
 
 interface Props{
     resolveFn: RefObject<(()=>void)|null>
-    rejectFn: RefObject<(()=>void) |null>
     state: RefObject<'idle'|'exiting'|'entering'>
     basePath: RefObject<string|null>
     pageWrapper: RefObject<HTMLDivElement|null>
@@ -15,7 +14,6 @@ interface Props{
 
 export function useHandleNavigation({
     resolveFn,
-    rejectFn,
     state,
     basePath,
     pageWrapper,
@@ -32,8 +30,7 @@ export function useHandleNavigation({
             const pathname = new URL(e.destination.url).pathname
             if(pathname === window.location.pathname)return
 
-            rejectFn.current?.()
-
+        
             const nextPathname = pathname.slice(basePath.current?.length??0)
             dispatchNextPathname(nextPathname)
             
@@ -42,9 +39,9 @@ export function useHandleNavigation({
 
             window.dispatchEvent(new CustomEvent('visible',{detail:true}))
             
-            loadPromise.current = new Promise<void>((resolve, reject)=>{
+            loadPromise.current = new Promise<void>((resolve)=>{
                 resolveLoadFn.current = resolve
-                rejectFn.current = reject
+                
 
                 window.dispatchEvent(new CustomEvent('snapshot',{detail:{
                     nextPage: true
@@ -68,11 +65,9 @@ export function useHandleNavigation({
                     state.current = 'entering'
 
                     resolveFn.current = null
+                    promise.current = null
                 })
 
-                loadPromise.current = null
-
-            }).catch(()=>{
                 loadPromise.current = null
             })
             

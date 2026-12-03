@@ -13,6 +13,7 @@ interface Props{
     nextPage: RefObject<HTMLDivElement|null>
     currentPath: RefObject<string>
     state: RefObject<'idle'|'run'>
+    rafId:RefObject<number|null>
 }
 export function useAnimationEndObjects({
     animationEndHandler,
@@ -23,7 +24,8 @@ export function useAnimationEndObjects({
     currentPage,
     nextPage,
     currentPath,
-    state
+    state,
+    rafId
 }:Props){
 
     //overlay
@@ -88,9 +90,11 @@ export function useAnimationEndObjects({
                 pendingPageToNext: true
             }}))
             currentPage.current!.scrollTop = pageWrapper.current?.scrollTop??0
+            
+            state.current = 'idle'
 
             requestAnimationFrame(()=>{
-                requestAnimationFrame(()=>{
+                rafId.current = requestAnimationFrame(()=>{
                     
                     animationEnd({
                         animationEndHandler: animationEndHandler.current.overlay,
@@ -107,6 +111,8 @@ export function useAnimationEndObjects({
                     nextPage.current?.classList.add('enter')
                     
                     state.current = "run"
+                    
+                    rafId.current = null
                 })
             })
         }

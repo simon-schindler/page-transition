@@ -32,7 +32,6 @@ export function ManualTransitionProvider({
     
     const basePath = useRef<string|null>(null)
     
-    const rejectFn = useRef<(()=>void)|null>(null)
     
     const pageWrapper = useRef<HTMLDivElement|null>(null)
     const currentPage = useRef<HTMLDivElement|null>(null)
@@ -46,7 +45,6 @@ export function ManualTransitionProvider({
     
     useHandleNavigation({
         resolveFn,
-        rejectFn,
         state,
         basePath,
         pageWrapper,
