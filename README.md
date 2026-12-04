@@ -12,7 +12,7 @@ A page transition library for the Next.js App Router.
 - Scroll restoration
 
 ## Install  
-![Version](https://img.shields.io/badge/v0.6.4-000000) ![94 KB](https://img.shields.io/badge/94_KB-1677FF)  
+![Version](https://img.shields.io/badge/v0.6.5-000000) ![93.6 KB](https://img.shields.io/badge/93.6_KB-1677FF)  
   
   `npm install page-transition`  
   

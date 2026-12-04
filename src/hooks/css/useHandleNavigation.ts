@@ -35,7 +35,6 @@ export function useHandleNavigation({
     currentPath
 }:Props){
 
-    const promise = useRef<Promise<void>>(null)
     const rafId = useRef<number|null>(null)
 
     const {
@@ -86,7 +85,7 @@ export function useHandleNavigation({
                 window.dispatchEvent(new CustomEvent('visible',{detail:true}))
                 
         
-                promise.current = new Promise<void>((resolve)=>{
+                new Promise<void>((resolve)=>{
                     resolveLoadFn.current=resolve
 
                     window.dispatchEvent(new CustomEvent('snapshot',{detail:{
@@ -109,12 +108,11 @@ export function useHandleNavigation({
                     nextPage.current?.classList.add('enter')                  
                     state.current='run'
 
-                    promise.current = null
                 })
 
             }else{
                 
-                promise.current = new Promise<void>((resolve)=>{
+                new Promise<void>((resolve)=>{
                     resolveLoadFn.current = resolve
 
                     window.dispatchEvent(new CustomEvent('snapshot',{detail:{
@@ -131,7 +129,6 @@ export function useHandleNavigation({
                                 animationEndHandler:animationEndHandler.current.page
                             })
 
-                            promise.current = null
                             return
                         }
                         animationEnd({
@@ -140,7 +137,6 @@ export function useHandleNavigation({
                         })
                     }else{
                         if(currentPath.current === window.location.pathname){
-                            promise.current = null
                             return
                         }
                         window.dispatchEvent(new CustomEvent('snapshot',{detail:{
@@ -164,10 +160,7 @@ export function useHandleNavigation({
                         currentPage.current?.classList.add('exit')
                         nextPage.current?.classList.add('enter')
                         state.current = "run"
- 
                     }
-                    
-                    promise.current = null
                 })
             }
         }

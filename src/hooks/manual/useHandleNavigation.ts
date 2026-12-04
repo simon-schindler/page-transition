@@ -1,4 +1,4 @@
-import { RefObject, useEffect, useRef } from "react";
+import { RefObject, useEffect } from "react";
 
 
 import { dispatchNextPathname } from "../../context/ActiveLinkContext";
@@ -21,10 +21,6 @@ export function useHandleNavigation({
     resolveLoadFn
 }:Props){
 
-    const promise =useRef<null| Promise<void>>(null)
-    const loadPromise = useRef<null| Promise<void>>(null)
-
-    
     useEffect(()=>{
         const handleNavigate=(e: NavigateEvent)=>{
             const pathname = new URL(e.destination.url).pathname
@@ -39,36 +35,33 @@ export function useHandleNavigation({
 
             window.dispatchEvent(new CustomEvent('visible',{detail:true}))
             
-            loadPromise.current = new Promise<void>((resolve)=>{
+            new Promise<void>((resolve)=>{
                 resolveLoadFn.current = resolve
                 
-
                 window.dispatchEvent(new CustomEvent('snapshot',{detail:{
                     nextPage: true
                 }}))
                 
             }).then(()=>{
-                promise.current = new Promise<void>((resolve)=>{
-                    
+                resolveLoadFn.current = null
+
+                return new Promise<void>((resolve)=>{
                     resolveFn.current = resolve
                     state.current = 'exiting'
-
-                }).then(()=>{
-                    
-                    if(pageWrapper.current)pageWrapper.current.scrollTop=window.history.state.scrollY ?? 0
-                    if(pageWrapper.current)pageWrapper.current.style.overflow = "auto"
-                    window.dispatchEvent(new CustomEvent('visible',{detail: false}))
-                    window.dispatchEvent(new CustomEvent('snapshot',{detail:{
-                        currentPage: true
-                    }}))
-
-                    state.current = 'entering'
-
-                    resolveFn.current = null
-                    promise.current = null
                 })
 
-                loadPromise.current = null
+            }).then(()=>{
+
+                if(pageWrapper.current)pageWrapper.current.scrollTop=window.history.state.scrollY ?? 0
+                if(pageWrapper.current)pageWrapper.current.style.overflow = "auto"
+                window.dispatchEvent(new CustomEvent('visible',{detail: false}))
+                window.dispatchEvent(new CustomEvent('snapshot',{detail:{
+                    currentPage: true
+                }}))
+
+                state.current = 'entering'
+
+                resolveFn.current = null
             })
             
         }
