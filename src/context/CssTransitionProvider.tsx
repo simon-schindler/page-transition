@@ -5,37 +5,40 @@ import { CssContext } from "./CssContext";
 import { useRef, useMemo, useEffect } from "react";
 import { usePathname } from "next/navigation";
 
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject, ReactElement } from "react";
 
 import { useAnimationEndHandler } from "../hooks/css/useAnimationEndHandler";
 import { useAnimationEndData } from "../hooks/css/useAnimationEndData";
 
 import { useHandleNavigation } from "../hooks/css/useHandleNavigation";
 import { useScrollRestoration } from "../hooks/useScrollRestoration";
+import { useElementContext } from "./ElementContext";
 
 import { dispatchNextPathname } from "./ActiveLinkContext"
 
 import { ClonePage } from "../components/css/ClonePage";
 
-interface TransitionOptions{
+interface CssOptions{
     overlays?: number
     items?: [number, number]
+    component?: ReactElement
 }
 interface DefaultOptions{
     overlays: number
     items: [number, number]
+    component?: ReactElement
 }
 
 interface ProviderProps{
     outside?: ReactNode
-    options?: TransitionOptions
+    options?: CssOptions
     scroll: 'auto'|'top'
     children: ReactNode
 }
 export function CssTransitionProvider({ 
     outside,
-    scroll,
     options, 
+    scroll,
     children
 }:ProviderProps){
 
@@ -51,6 +54,7 @@ export function CssTransitionProvider({
     const itemWrapper = useRef<HTMLDivElement|null>(null)
     const firstItems = useRef<(HTMLDivElement|null)[]>([])
     const secondItems = useRef<(HTMLDivElement|null)[]>([])
+    const { ref }=useElementContext()
 
     const resolveLoadFn = useRef<(()=>void) | null>(null)
     
@@ -71,8 +75,17 @@ export function CssTransitionProvider({
     
     const animationEndHandler = useAnimationEndHandler()
     
-    const elArrayOverlays = defaultOptions.items[0] > 0 ? firstItems : 
+
+    let elArrayOverlays:RefObject<Element|null|(Element|null)[]>|null = null
+    
+    if(defaultOptions.component){
+        elArrayOverlays = ref
+    }else{
+        elArrayOverlays = defaultOptions.items[0] > 0 ? firstItems : 
         defaultOptions.overlays > 0 ? overlays : null
+    }
+    
+    
     const animationEndDataOverlay = useAnimationEndData({
         elArray: elArrayOverlays
     })
@@ -180,6 +193,7 @@ export function CssTransitionProvider({
                     </div>
                 }
                 {outside}  
+                {defaultOptions.component}
                 <div 
                 ref={pageWrapper}
                 className="page-wrapper"

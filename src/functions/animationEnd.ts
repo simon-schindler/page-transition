@@ -1,12 +1,12 @@
 import type { RefObject } from "react"
 
-import type { AnimationEndObj, AnimationEndHandler } from "../types/animationEnd.types"
+import type { AnimationEndObj } from "../types/animationEnd.types"
 
 interface Props{
     animationEndObj:RefObject<AnimationEndObj>
     animationEndHandler: {
-        handler: ((e: AnimationEvent) => void) | null
-        handlerEl: HTMLDivElement | null
+        handler: ((e: Event) => void) | null
+        handlerEl: Element | null
     }
 }
 
@@ -23,7 +23,7 @@ export function animationEnd({
     
     if(!endObj.el)return
     
-    const handler = (e: AnimationEvent)=>{
+    const handler = (e: Event)=>{
         if(e.target !== e.currentTarget)return
         
         endObj.el?.removeEventListener('animationend', handler)

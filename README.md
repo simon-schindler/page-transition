@@ -12,7 +12,7 @@ A page transition library for the Next.js App Router.
 - Scroll restoration
 
 ## Install  
-![Version](https://img.shields.io/badge/v0.6.5-000000) ![93.6 KB](https://img.shields.io/badge/93.6_KB-1677FF)  
+![Version](https://img.shields.io/badge/v0.7.0-000000) ![95.8 KB](https://img.shields.io/badge/95.8_KB-1677FF)  
   
   `npm install page-transition`  
   
@@ -56,7 +56,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 |---|---|---|---|
 | overlays | number | 0 | - |
 | items | [number, number] | [0, 0] | - |
-
+| component | JSX | - | - |
 
 **Prop Descriptions**
 
@@ -81,6 +81,8 @@ Number of items in the first group. Each item receives the `.first-item` class.
 `options.items[1]`
 Number of items in the second group. Each item receives the `.second-item` class.
 
+**options.component**  
+Add the component to the transition container.
 
 ```tsx
 <TransitionProvider
@@ -102,9 +104,13 @@ The overlay animation runs independently alongside the page transition. Both ani
 
 The overlay first receives the exit class. Once the animationend event fires, the exit class is removed and the enter class is added. After the enter animation finishes, the enter class is removed.
 
-If `options.overlays` is greater than 0, the animation event is tracked on the last element of the overlay group.
+If `options.overlays` is greater than 0, the animationend event is tracked on the last element of the overlay group.
 
-If `options.items` specifies one or more items, the animation event is tracked on the last item of the first group.
+If `options.items` specifies one or more items, the animationend event is tracked on the last item of the first group.
+
+If `options.component` is set, the animationend event is tracked on the `useElement` ref.
+
+Only one of these three options will be used to wait for the animationend event.
 
 The `.item-wrapper` is provided to group and position animation items. It is primarily intended for transitions that require multiple grouped elements. The number of items in each group can be configured using the options.items array.
 
@@ -133,6 +139,7 @@ scroll={false}
         <div className="first-item"/>
         <div className="second-item"/>
     </div>
+    {component}
     {outside}
     <div className="page-wrapper"> 
         {children}
@@ -140,6 +147,8 @@ scroll={false}
 </div>
 ```
 
+
+#### useTransitionContext
 
 To access the page wrapper, page clones, overlays, item wrapper, and their respective items, use `useTransitionContext`.
 ```ts
@@ -154,6 +163,33 @@ const {
     firstItems, 
     secondItems 
 }   = useTransitionContext()
+```
+
+#### useElement
+
+Add the component to options.component and set the ref from the useElement hook to the element whose animationend event you want to wait for.
+```ts
+import { useElement } from "page-transition/css"
+
+export function SvgComponent(){
+
+  const { ref } = useElement<SVGPathElement>()  
+
+  return (
+    <svg
+    viewBox="0 0 100 100"
+    preserveAspectRatio="none"
+    xmlns="http://www.w3.org/2000/svg"
+    >
+        <path
+            ref={ref}
+            className={style.path}
+            d="M 0 100 L 100 100 L 100 125 C 75 100 25 100 0 125 L 0 125 Z"
+            fill="black"
+        />
+    </svg>
+  )
+}
 ```
 
 #### CSS/SCSS Examples

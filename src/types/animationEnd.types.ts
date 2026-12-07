@@ -1,19 +1,19 @@
 export interface AnimationEndData{
-    el: (HTMLDivElement|null)
+    el: (Element|null)
 }
 
 export interface AnimationEndObj{
-    el: (HTMLDivElement|null)
+    el: (Element|null)
     fn: (()=>void)|null
 }
 
 export interface AnimationEndHandler {
     page:{
-        handler: ((e: AnimationEvent) => void) | null
-        handlerEl: HTMLDivElement | null
+        handler: ((e: Event) => void) | null
+        handlerEl: Element | null
     },
     overlay:{
-        handler: ((e: AnimationEvent) => void) | null
-        handlerEl: HTMLDivElement | null
+        handler: ((e: Event) => void) | null
+        handlerEl: Element | null
     },
 }

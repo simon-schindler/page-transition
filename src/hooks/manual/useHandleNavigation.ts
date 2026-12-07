@@ -36,6 +36,7 @@ export function useHandleNavigation({
             window.dispatchEvent(new CustomEvent('visible',{detail:true}))
             
             new Promise<void>((resolve)=>{
+                resolveFn.current = null
                 resolveLoadFn.current = resolve
                 
                 window.dispatchEvent(new CustomEvent('snapshot',{detail:{

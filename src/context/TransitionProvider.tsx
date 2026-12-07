@@ -3,13 +3,15 @@
 import { CssTransitionProvider } from "./CssTransitionProvider";
 import { ManualTransitionProvider } from "./ManualTransitionProvider";
 
-import type { ReactNode } from "react";
+import type { ReactNode, ReactElement } from "react";
 
 import { ActiveLinkProvider } from "./ActiveLinkContext";
+import { ElementContextProvider } from "./ElementContext";
 
-interface TransitionOptions{
+interface CssOptions{
     overlays?: number
     items?: [number, number]
+    component?: ReactElement
 }
 interface BaseProps{
     scroll?: 'auto'|'top'
@@ -20,7 +22,8 @@ type ModeProps =
     |{
         mode?:'css'
         outside?: ReactNode
-        options?: TransitionOptions
+        options?: CssOptions
+        
     }
     |{
         mode: 'manual'
@@ -43,13 +46,14 @@ export function TransitionProvider(props: ProviderProps){
                 children={children}
                 />
                 :
-                <CssTransitionProvider
-                scroll={scroll}
-                outside={props.outside}
-                options={props.options}
-                children={children}
-                />
-                    
+                <ElementContextProvider>
+                    <CssTransitionProvider
+                    scroll={scroll}
+                    outside={props.outside}
+                    options={props.options}
+                    children={children}
+                    />
+                </ElementContextProvider>    
             }
         </ActiveLinkProvider>
     )

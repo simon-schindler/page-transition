@@ -7,7 +7,7 @@ import type { RefObject } from "react"
 import type { AnimationEndData } from "../../types/animationEnd.types"
 
 interface Props{
-    elArray: RefObject<HTMLDivElement|null|(HTMLDivElement|null)[]> | null
+    elArray: RefObject<Element|null|(Element|null)[]> | null
 }
 
 export function useAnimationEndData({
